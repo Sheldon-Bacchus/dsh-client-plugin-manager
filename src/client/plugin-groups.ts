@@ -155,3 +155,35 @@ export function classifyModule(moduleName: string): PluginGroupKey {
   }
   return 'other'
 }
+
+export const CATEGORY_ORDER = ['grill', 'sws', 'compression'] as const
+export type Category = typeof CATEGORY_ORDER[number]
+export type Origin = 'upstream' | 'patched' | 'glue' | 'local' | 'unknown'
+export interface BundleFact { name: string; version?: string; source?: string; installed: boolean; enabled: boolean; error?: unknown }
+const items = [
+  ['grill', '@slyr/dsh-grill-me', 'Grill me', 'registry', '0.2.1', 'upstream'],
+  ['grill', 'dsh-doublecheck', 'Doublecheck', 'registry', '0.9.48', 'upstream'],
+  ['grill', 'dsh-grill-gluon', 'Grill Gluon', 'file', 'dsh-grill-gluon-0.1.1.tgz', 'glue'],
+  ['sws', 'dsh-swarm-hub', 'SWS 总控', 'link', '/dsh-swarm-hub', 'local'],
+  ['sws', 'dsh-submodel', '派活模型设置', 'file', 'dsh-submodel-1.3.1.tgz', 'patched'],
+  ['sws', 'dsh-plugin-subscriptions', '订阅账户与额度', 'file', 'dsh-plugin-subscriptions-0.11.1.tgz', 'patched'],
+  ['compression', 'billion-context', 'billion-context', 'file', 'billion-context-0.1.219-coexist.1.tgz', 'patched'],
+  ['compression', '@magic6/dsh-compaction-policy-engine', '压缩策略引擎', 'file', 'magic6-dsh-compaction-policy-engine-0.5.24-coexist.1.tgz', 'patched'],
+  ['compression', 'dsh-plugin-save-token', 'Save Token', '', '', 'unknown'],
+  ['compression', 'dsh-longsession', 'Longsession', 'git', 'e422132996f805f138ba384bc7fd04f9dea17289', 'upstream'],
+  ['compression', '@chsw/dsh-lazy-tools', 'Lazy Tools（辅助）', 'registry', '2.4.0', 'upstream'],
+] as const
+export interface CategoryEntry { entryId: string; moduleName: string; title: string; group: Category; version?: string; enabled: boolean; origin: Origin; problem: boolean }
+export function categorizedEntries(bundles: readonly BundleFact[]): CategoryEntry[] {
+  const installed = new Map(bundles.filter(b => b.installed === true).map(b => [b.name, b]))
+  return items.flatMap(([group, name, title, kind, marker, origin]): CategoryEntry[] => {
+    const b = installed.get(name)
+    if (!b) return []
+    const source = (b.source ?? '').replaceAll('\\', '/')
+    const matched = kind === 'registry' ? source === `${name}@${marker}` && b.version === marker
+      : kind === 'file' ? source.startsWith('file:') && source.endsWith(`/${marker}`)
+      : kind === 'link' ? source.startsWith('link:') && source.endsWith(marker)
+      : kind === 'git' ? /^(?:github:|https:\/\/github\.com\/)asots\/dsh-longsession(?:\.git)?#/i.test(source) && source.endsWith(`#${marker}`) : false
+    return [{ entryId: name, moduleName: name, title, group, version: b.version, enabled: b.enabled === true, origin: matched ? origin : 'unknown', problem: Boolean(b.error) }]
+  })
+}

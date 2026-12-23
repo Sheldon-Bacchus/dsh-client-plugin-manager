@@ -380,3 +380,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.originTag { border: 1px solid currentColor; }
+.originTag[data-origin="glue"] { color: var(--dsw-alias-link, #60a5fa); }
+.originTag[data-origin="patched"] { color: var(--dsw-alias-warning, #f59e0b); }

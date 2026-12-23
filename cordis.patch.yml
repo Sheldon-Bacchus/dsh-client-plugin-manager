@@ -1,5 +1,4 @@
-# dsh-client-plugin-manager bundle patch: adds the grouped inventory and
-# marketplace tabs to the Plugins settings section.
+# Only this additional read-only tab is registered; existing plugin bundles are untouched.
 - insert:
-    - id: plugin-manager
-      name: '@deepseek-ai/dsh-client-plugin-manager'
+    - id: plugin-category-view
+      name: dsh-plugin-category-view

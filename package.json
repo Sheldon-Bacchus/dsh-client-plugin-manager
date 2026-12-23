@@ -1,23 +1,12 @@
 {
-  "name": "@deepseek-ai/dsh-client-plugin-manager",
-  "description": "Web plugin manager: grouped plugin inventory and marketplace tabs for dsh settings",
-  "version": "0.1.0",
+  "name": "dsh-plugin-category-view",
+  "description": "Read-only grouped inventory for the DSH Desktop rc.4 Plugins page, adapted from mccxs/dsh-client-plugin-manager.",
+  "version": "0.1.0-rc4.1",
   "type": "module",
   "main": "lib/index.js",
-  "types": "lib/types/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./lib/types/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./client": {
-      "types": "./lib/types/client/index.d.ts",
-      "default": "./lib/client.js"
-    },
-    "./invariant": {
-      "types": "./lib/types/invariant.d.ts",
-      "default": "./lib/invariant.js"
-    },
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
   "dsh": {
@@ -29,19 +18,28 @@
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-runtime",
-        "@deepseek-ai/dsh-client-ui-primitives"
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
       ],
       "platform": "web"
     }
   },
   "files": [
-    "lib",
+    "lib/client.js",
+    "lib/index.js",
     "cordis.patch.yml",
-    "README.md",
-    "src",
-    "scripts",
-    "tsconfig.json",
-    "tsdown.config.ts"
+    "README.md"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "dsh": "0.3.0-rc.4",
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-rc4.mjs",
+    "test": "node --test test/*.mjs"
+  }
 }

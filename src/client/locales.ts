@@ -3,7 +3,9 @@
 /** Simplified Chinese dictionary and key source of truth. */
 export const zh = {
   tab: '插件列表',
-  groupedTab: '分组视图',
+  groupedTab: '按类别',
+  groupGrill: 'Grill', groupSws: 'SWS', groupCompression: '压缩',
+  originUpstream: '上游原版', originPatched: '本地补丁版', originGlue: '本地胶水', originLocal: '本地套件', originUnknown: '来源待核实',
   loading: '正在读取插件…',
   error: '暂时无法读取插件。',
   retry: '重试',
@@ -59,7 +61,9 @@ export type PluginInventoryLocaleKey = keyof typeof zh
 /** English dictionary checked against the Chinese key set. */
 export const en = {
   tab: 'Plugin list',
-  groupedTab: 'Grouped view',
+  groupedTab: 'By category',
+  groupGrill: 'Grill', groupSws: 'SWS', groupCompression: 'Compression',
+  originUpstream: 'Upstream', originPatched: 'Local patch', originGlue: 'Local glue', originLocal: 'Local suite', originUnknown: 'Unverified origin',
   loading: 'Reading plugins…',
   error: 'Plugins are temporarily unavailable.',
   retry: 'Retry',
