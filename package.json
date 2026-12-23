@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-category-view",
   "description": "Read-only grouped inventory for the DSH Desktop rc.4 Plugins page, adapted from mccxs/dsh-client-plugin-manager.",
-  "version": "0.1.0-rc4.3",
+  "version": "0.1.0-rc4.4",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

@@ -189,7 +189,7 @@ const auxiliaryGroup: Readonly<Record<string,Category>> = {
   "dsh-free-search":"tools", "dsh-mcp-connector":"tools", "dsh-remote":"tools", "dshmarket":"tools",
   "dsh-better-sidebar":"interface",
 }
-export interface CategoryEntry { entryId: string; moduleName: string; title: string; group: Category; version?: string; enabled: boolean; origin: Origin; installKind: "file"|"link"|"git"|"registry"|"builtin"|"unknown"; problem: boolean }
+export interface CategoryEntry { officialItemId?: string; entryId: string; moduleName: string; title: string; group: Category; version?: string; enabled: boolean; origin: Origin; installKind: "file"|"link"|"git"|"registry"|"builtin"|"unknown"; problem: boolean }
 export function categorizedEntries(bundles: readonly BundleFact[], plugins: readonly LiveFact[] = [], language = "zh"): CategoryEntry[] {
   const live = new Map(plugins.map(p=>[p.entryId,p]))
   const rules = new Map<string,typeof items[number]>(items.map(rule=>[rule[1],rule]))
