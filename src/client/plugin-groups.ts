@@ -156,13 +156,14 @@ export function classifyModule(moduleName: string): PluginGroupKey {
   return 'other'
 }
 
-export const CATEGORY_ORDER = ['grill', 'sws', 'compression'] as const
+export const CATEGORY_ORDER = ['grill', 'sws', 'compression', 'subscriptions', 'memory', 'workflows', 'tools', 'interface', 'official', 'other'] as const
 export type Category = typeof CATEGORY_ORDER[number]
 export type Origin = 'upstream' | 'patched' | 'glue' | 'local' | 'unknown'
-export interface BundleFact { name: string; version?: string; source?: string; installed: boolean; enabled: boolean; error?: unknown }
+export interface BundleFact { name: string; version?: string; source?: string; installed: boolean; enabled: boolean; official?: boolean; listedByDefault?: boolean; meta?: {title?: string | Record<string,string>}; rows?: {entryId?: string}[]; error?: unknown }
+export interface LiveFact { entryId: string; enabled: boolean; fiberPhase?: string }
 const items = [
   ['grill', '@slyr/dsh-grill-me', 'Grill me', 'registry', '0.2.1', 'upstream'],
-  ['grill', 'dsh-doublecheck', 'Doublecheck', 'registry', '0.9.48', 'upstream'],
+  ['grill', 'dsh-doublecheck', '交付质检', 'registry', '0.9.48', 'upstream'],
   ['grill', 'dsh-grill-gluon', 'Grill Gluon', 'file', 'dsh-grill-gluon-0.1.1.tgz', 'glue'],
   ['sws', 'dsh-swarm-hub', 'SWS 总控', 'link', '/dsh-swarm-hub', 'local'],
   ['sws', 'dsh-submodel', '派活模型设置', 'file', 'dsh-submodel-1.3.1.tgz', 'patched'],
@@ -173,17 +174,42 @@ const items = [
   ['compression', 'dsh-longsession', 'Longsession', 'git', 'e422132996f805f138ba384bc7fd04f9dea17289', 'upstream'],
   ['compression', '@chsw/dsh-lazy-tools', 'Lazy Tools（辅助）', 'registry', '2.4.0', 'upstream'],
 ] as const
-export interface CategoryEntry { entryId: string; moduleName: string; title: string; group: Category; version?: string; enabled: boolean; origin: Origin; problem: boolean }
-export function categorizedEntries(bundles: readonly BundleFact[]): CategoryEntry[] {
-  const installed = new Map(bundles.filter(b => b.installed === true).map(b => [b.name, b]))
-  return items.flatMap(([group, name, title, kind, marker, origin]): CategoryEntry[] => {
-    const b = installed.get(name)
-    if (!b) return []
-    const source = (b.source ?? '').replaceAll('\\', '/')
-    const matched = kind === 'registry' ? source === `${name}@${marker}` && b.version === marker
-      : kind === 'file' ? source.startsWith('file:') && source.endsWith(`/${marker}`)
-      : kind === 'link' ? source.startsWith('link:') && source.endsWith(marker)
-      : kind === 'git' ? /^(?:github:|https:\/\/github\.com\/)asots\/dsh-longsession(?:\.git)?#/i.test(source) && source.endsWith(`#${marker}`) : false
-    return [{ entryId: name, moduleName: name, title, group, version: b.version, enabled: b.enabled === true, origin: matched ? origin : 'unknown', problem: Boolean(b.error) }]
-  })
+// Lists mirrored from the rc.4 native Desktop installed page.
+const hidden = new Set(["base","web-app","desktop-host","headless","sdk-app","sdk-preset","acp-app","sdk-minimal","cua-mcp","experimental-tool-worktree","client-ui-exec-host"].map(n=>`@deepseek-ai/dsh-${n}`))
+const more = new Set(["experimental-inspector-profile","timeline","experimental-terminal-bundle","experimental-cot-translation-bundle","experimental-session-search","experimental-session-titles-bundle","experimental-badge-skill-bundle","experimental-ralph-bundle","office-frame-forwarding-bundle","session-auto-resume","subagent-codex","subagent-claude-code"].map(n=>`@deepseek-ai/dsh-${n}`))
+const customTitles: Readonly<Record<string, string>> = {
+  "dsh-codex-subscription": "Codex 订阅",
+  "dsh-agy-link": "Antigravity 订阅桥接",
+  "dsh-purge-community": "破甲（Purge）",
 }
+const auxiliaryGroup: Readonly<Record<string,Category>> = {
+  "dsh-codex-subscription":"subscriptions", "dsh-agy-link":"subscriptions",
+  "dsh-mnemon":"memory", "@michengai/dsh-skills-manager":"memory", "dsh-skill-picker":"memory",
+  "@xiaoso/dsh-workflow-lite":"workflows", "dsh-orchestrator-mode":"workflows", "dsh-video-gen-plugin":"workflows",
+  "dsh-free-search":"tools", "dsh-mcp-connector":"tools", "dsh-remote":"tools", "dshmarket":"tools",
+  "dsh-better-sidebar":"interface",
+}
+export interface CategoryEntry { entryId: string; moduleName: string; title: string; group: Category; version?: string; enabled: boolean; origin: Origin; installKind: "file"|"link"|"git"|"registry"|"builtin"|"unknown"; problem: boolean }
+export function categorizedEntries(bundles: readonly BundleFact[], plugins: readonly LiveFact[] = [], language = "zh"): CategoryEntry[] {
+  const live = new Map(plugins.map(p=>[p.entryId,p]))
+  const rules = new Map<string,typeof items[number]>(items.map(rule=>[rule[1],rule]))
+  const byName = new Map(bundles.filter(b=> b && typeof b.name === "string").map(b=>[b.name,b]))
+  return [...byName.values()].flatMap((b): CategoryEntry[] => {
+    if (hidden.has(b.name) || !(b.installed || b.official || b.error !== undefined)) return []
+    const rows = (b.rows ?? []).flatMap(row=>row.entryId && live.has(row.entryId) ? [live.get(row.entryId)!] : [])
+    if (b.listedByDefault === false && !b.enabled && !b.installed && !rows.some(row=>row.enabled)) return []
+    if (b.official && more.has(b.name) && !b.enabled) return []
+    const rule = rules.get(b.name)
+    const [group, , fallback, kind, marker, origin] = rule ?? [auxiliaryGroup[b.name] ?? (b.official ? "official" : "other"), b.name, b.name, "", "", "unknown"]
+    const source = (b.source ?? "").replaceAll("\\", "/")
+    const matched = kind === "registry" ? source === `${b.name}@${marker}` && b.version === marker
+      : kind === "file" ? source.startsWith("file:") && source.endsWith(`/${marker}`)
+      : kind === "link" ? source.startsWith("link:") && source.endsWith(marker)
+      : kind === "git" ? /^(?:github:|https:\/\/github\.com\/)asots\/dsh-longsession(?:\.git)?#/i.test(source) && source.endsWith(`#${marker}`) : false
+    const installKind = source.startsWith("file:") ? "file" : source.startsWith("link:") ? "link" : /^(github:|git|https?:)/.test(source) ? "git" : source.startsWith(`${b.name}@`) ? "registry" : b.official && !b.installed ? "builtin" : "unknown"
+    const title = b.meta?.title
+    const nativeTitle = typeof title === "string" ? title : title?.[language] ?? title?.[language.split("-")[0]!] ?? title?.en
+    return [{ entryId:b.name, moduleName:b.name, title:customTitles[b.name] ?? (nativeTitle || fallback), group, version:b.version, enabled:b.enabled === true, origin:matched ? origin : "unknown", installKind, problem: b.error !== undefined || rows.some(row=>row.fiberPhase === "failed") }]
+  }).sort((a,b)=>CATEGORY_ORDER.indexOf(a.group)-CATEGORY_ORDER.indexOf(b.group) || (ruleRank(a.moduleName)-ruleRank(b.moduleName)) || a.title.localeCompare(b.title,language))
+}
+function ruleRank(name: string): number { const rank=items.findIndex(item=>item[1]===name); return rank<0 ? Infinity : rank }

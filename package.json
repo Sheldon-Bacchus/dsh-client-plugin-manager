@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-category-view",
   "description": "Read-only grouped inventory for the DSH Desktop rc.4 Plugins page, adapted from mccxs/dsh-client-plugin-manager.",
-  "version": "0.1.0-rc4.1",
+  "version": "0.1.0-rc4.3",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -18,7 +18,6 @@
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-runtime",
-        "@deepseek-ai/dsh-client-ui-primitives",
         "@deepseek-ai/dsh-client-ui-plugin-manager"
       ],
       "platform": "web"

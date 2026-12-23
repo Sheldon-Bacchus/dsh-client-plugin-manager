@@ -9,7 +9,7 @@ const required = new Set()
 const plugin = module.factory(key => {
   required.add(key)
   if (key === 'react/jsx-runtime') return runtime
-  if (key === 'react' || key.startsWith('@deepseek-ai/dsh-client-ui-primitives')) return {}
+  if (key === 'react') return {}
   throw Error(`Unexpected client dependency ${key}`)
 })
 const registered = []

@@ -4,6 +4,10 @@
 export const zh = {
   tab: '插件列表',
   groupedTab: '按类别',
+  groupSubscriptions:'模型订阅',
+  groupMemory:'记忆与技能', groupWorkflows:'工作流与编排', groupConnectors:'搜索、连接与工具', groupInterface:'界面', groupOfficial:'官方扩展', groupUncategorized:'其他 / 未分类',
+  sortLabel:'排序', sortCurated:'推荐顺序', sortName:'按名称', sortOrigin:'按来源', refreshList:'刷新', exportList:'导出 JSON',
+  installFile:'本地包', installLink:'本地链接', installGit:'Git 来源', installRegistry:'注册表', installBuiltin:'内置',
   groupGrill: 'Grill', groupSws: 'SWS', groupCompression: '压缩',
   originUpstream: '上游原版', originPatched: '本地补丁版', originGlue: '本地胶水', originLocal: '本地套件', originUnknown: '来源待核实',
   loading: '正在读取插件…',
@@ -62,6 +66,10 @@ export type PluginInventoryLocaleKey = keyof typeof zh
 export const en = {
   tab: 'Plugin list',
   groupedTab: 'By category',
+  groupSubscriptions:'Model subscriptions',
+  groupMemory:'Memory and skills', groupWorkflows:'Workflow and orchestration', groupConnectors:'Search and tools', groupInterface:'Interface', groupOfficial:'Official extensions', groupUncategorized:'Other',
+  sortLabel:'Sort', sortCurated:'Curated', sortName:'By name', sortOrigin:'By origin', refreshList:'Refresh', exportList:'Export JSON',
+  installFile:'Local package', installLink:'Local link', installGit:'Git source', installRegistry:'Registry', installBuiltin:'Built-in',
   groupGrill: 'Grill', groupSws: 'SWS', groupCompression: 'Compression',
   originUpstream: 'Upstream', originPatched: 'Local patch', originGlue: 'Local glue', originLocal: 'Local suite', originUnknown: 'Unverified origin',
   loading: 'Reading plugins…',
